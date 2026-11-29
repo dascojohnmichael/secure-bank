@@ -1,0 +1,9 @@
+﻿out/
+dist/
+*.exe
+*.jar
+*.class
+*.dat
+vault_storage/
+.vscode/
+.idea/

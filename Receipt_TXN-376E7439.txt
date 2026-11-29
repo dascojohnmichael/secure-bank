@@ -1,0 +1,9 @@
+=== SECUREBANK OFFLINE RECEIPT ===
+Ref ID       : TXN-376E7439
+Scholar      : Juan Dela Cruz (2026-0001)
+Date         : 2026-11-24
+Type         : WITHDRAW
+Category     : Living Allowance
+Acad Year    : AY 2026-2027
+Amount       : PHP -1,000.00
+Notes        : Scholar Withdrawal

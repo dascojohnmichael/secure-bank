@@ -1,0 +1,9 @@
+=== SECUREBANK OFFLINE RECEIPT ===
+Ref ID       : TXN-059F300A
+Scholar      : John Michael Dasco (26-1102)
+Date         : 2026-11-25
+Type         : WITHDRAW
+Category     : Tuition Core Fee
+Acad Year    : AY 2026-2027
+Amount       : PHP -1,000.00
+Notes        : Scholar Withdrawal

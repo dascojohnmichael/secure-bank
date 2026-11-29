@@ -1,0 +1,12 @@
+========================================
+        SECUREBANK OFFLINE RECEIPT
+========================================
+Reference ID : TXN-7D72B9
+Date         : 2026-11-28
+Scholar      : Juan Dela Cruz (2026-0001)
+Type         : WITHDRAWAL
+Category     : Living Allowance
+Academic Yr  : AY 2026-2027
+Amount (PHP) : 1,000.00
+Notes        : allowance
+========================================

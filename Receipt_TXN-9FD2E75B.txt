@@ -1,0 +1,9 @@
+=== SECUREBANK OFFLINE OFFICIAL RECEIPT ===
+Reference ID : TXN-9FD2E75B
+Scholar      : Juan Dela Cruz (2026-0001)
+Date/Time    : 2026-11-23 17:09:06
+Type         : DISBURSEMENT
+Category     : Living Allowance
+Amount       : PHP 8,000.00
+Notes        : Disbursed by Engr. Roberto Reyes
+============================================
