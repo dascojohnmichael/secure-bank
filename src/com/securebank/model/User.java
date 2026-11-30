@@ -8,10 +8,10 @@ public class User implements Serializable {
     private static final long serialVersionUID = 1L;
 
     public enum Role {
-        SCHOLAR("DOST Scholar"),
+        SCHOLAR("Scholar"),
         FINANCE_OFFICER("Finance Officer"),
         SCHOLARSHIP_COORDINATOR("Scholarship Coordinator"),
-        SYSTEM_ADMIN("System Administrator");
+        SYSTEM_ADMIN("System Admin");
 
         private final String displayName;
 
@@ -38,6 +38,9 @@ public class User implements Serializable {
 
     private List<String> uploadedDocuments;
 
+    private boolean faceEnrolled;
+    private String faceTemplatePath;
+
     public User(String userId, String password, String fullName, Role role, boolean active) {
         this.userId = userId;
         this.password = password;
@@ -45,36 +48,94 @@ public class User implements Serializable {
         this.role = role;
         this.active = active;
         this.transactionPin = "1234";
-        this.uploadedDocuments = new ArrayList<>();
-
-        // Bagong scholar = PHP 0.00 starting funds
         this.livingAllowance = 0.0;
         this.bookAllowance = 0.0;
         this.tuitionCoreFee = 0.0;
         this.tuitionMiscFee = 0.0;
+        this.uploadedDocuments = new ArrayList<>();
+        this.faceEnrolled = false;
+        this.faceTemplatePath = null;
     }
 
-    public String getUserId() { return userId; }
-    public String getPassword() { return password; }
-    public String getFullName() { return fullName; }
-    public Role getRole() { return role; }
-    public boolean isActive() { return active; }
-    public void setActive(boolean active) { this.active = active; }
+    public String getUserId() {
+        return userId;
+    }
 
-    public String getTransactionPin() { return transactionPin; }
-    public void setTransactionPin(String transactionPin) { this.transactionPin = transactionPin; }
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
 
-    public double getLivingAllowance() { return livingAllowance; }
-    public void setLivingAllowance(double livingAllowance) { this.livingAllowance = livingAllowance; }
+    public String getPassword() {
+        return password;
+    }
 
-    public double getBookAllowance() { return bookAllowance; }
-    public void setBookAllowance(double bookAllowance) { this.bookAllowance = bookAllowance; }
+    public void setPassword(String password) {
+        this.password = password;
+    }
 
-    public double getTuitionCoreFee() { return tuitionCoreFee; }
-    public void setTuitionCoreFee(double tuitionCoreFee) { this.tuitionCoreFee = tuitionCoreFee; }
+    public String getFullName() {
+        return fullName;
+    }
 
-    public double getTuitionMiscFee() { return tuitionMiscFee; }
-    public void setTuitionMiscFee(double tuitionMiscFee) { this.tuitionMiscFee = tuitionMiscFee; }
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public String getTransactionPin() {
+        return transactionPin;
+    }
+
+    public void setTransactionPin(String transactionPin) {
+        this.transactionPin = transactionPin;
+    }
+
+    public double getLivingAllowance() {
+        return livingAllowance;
+    }
+
+    public void setLivingAllowance(double livingAllowance) {
+        this.livingAllowance = livingAllowance;
+    }
+
+    public double getBookAllowance() {
+        return bookAllowance;
+    }
+
+    public void setBookAllowance(double bookAllowance) {
+        this.bookAllowance = bookAllowance;
+    }
+
+    public double getTuitionCoreFee() {
+        return tuitionCoreFee;
+    }
+
+    public void setTuitionCoreFee(double tuitionCoreFee) {
+        this.tuitionCoreFee = tuitionCoreFee;
+    }
+
+    public double getTuitionMiscFee() {
+        return tuitionMiscFee;
+    }
+
+    public void setTuitionMiscFee(double tuitionMiscFee) {
+        this.tuitionMiscFee = tuitionMiscFee;
+    }
 
     public double getTuitionTotal() {
         return tuitionCoreFee + tuitionMiscFee;
@@ -93,5 +154,21 @@ public class User implements Serializable {
 
     public void addDocument(String docEntry) {
         getUploadedDocuments().add(docEntry);
+    }
+
+    public boolean isFaceEnrolled() {
+        return faceEnrolled;
+    }
+
+    public void setFaceEnrolled(boolean faceEnrolled) {
+        this.faceEnrolled = faceEnrolled;
+    }
+
+    public String getFaceTemplatePath() {
+        return faceTemplatePath;
+    }
+
+    public void setFaceTemplatePath(String faceTemplatePath) {
+        this.faceTemplatePath = faceTemplatePath;
     }
 }
