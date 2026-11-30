@@ -20,7 +20,6 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 
-
 public class MainDashboardFrame extends JFrame {
     private final User currentUser;
     private final DataStore store;
@@ -76,7 +75,7 @@ public class MainDashboardFrame extends JFrame {
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(Theme.BG_LIGHT);
 
-        // Top Header Bar (No Lock Session)
+        // Top Header Bar
         JPanel topBar = new JPanel(new BorderLayout());
         topBar.setBackground(Theme.PRIMARY_NAVY);
         topBar.setBorder(new EmptyBorder(12, 20, 12, 20));
@@ -336,6 +335,18 @@ public class MainDashboardFrame extends JFrame {
             return;
         }
 
+        if (currentUser.isFaceEnrolled()) {
+            BiometricCaptureDialog bioDialog = new BiometricCaptureDialog(
+                    this, currentUser.getUserId(), false, currentUser.getFaceTemplatePath()
+            );
+            bioDialog.setVisible(true);
+            if (!bioDialog.isSucceeded()) {
+                store.logSecurity(currentUser.getUserId(), "Blocked withdrawal: Facial biometric verification failed.");
+                store.saveToDisk();
+                return;
+            }
+        }
+
         if ("Living Allowance".equals(category)) {
             currentUser.setLivingAllowance(currentUser.getLivingAllowance() - amount);
         } else if ("Book Allowance".equals(category)) {
@@ -593,15 +604,7 @@ public class MainDashboardFrame extends JFrame {
                 );
 
                 if (choice == 0) {
-                    try {
-                        if (Desktop.isDesktopSupported()) {
-                            Desktop.getDesktop().open(fileToSee);
-                        } else {
-                            JOptionPane.showMessageDialog(this, "Saved at: " + fileToSee.getAbsolutePath());
-                        }
-                    } catch (Exception ex) {
-                        JOptionPane.showMessageDialog(this, "Could not open file: " + ex.getMessage());
-                    }
+                    openFileInDesktop(fileToSee);
                 }
             });
 
@@ -776,7 +779,7 @@ public class MainDashboardFrame extends JFrame {
             String uid = selectedScholar.split(" - ")[0].trim();
             User target = store.getUsers().get(uid);
             if (target == null) return;
-            
+
             double amt;
             try {
                 amt = Double.parseDouble(amountField.getText().trim());
@@ -797,6 +800,18 @@ public class MainDashboardFrame extends JFrame {
                         JOptionPane.WARNING_MESSAGE
                 );
                 return;
+            }
+
+            if (currentUser.isFaceEnrolled()) {
+                BiometricCaptureDialog bioDialog = new BiometricCaptureDialog(
+                        this, currentUser.getUserId(), false, currentUser.getFaceTemplatePath()
+                );
+                bioDialog.setVisible(true);
+                if (!bioDialog.isSucceeded()) {
+                    store.logSecurity(currentUser.getUserId(), "Blocked disbursement: Facial verification failed.");
+                    store.saveToDisk();
+                    return;
+                }
             }
 
             String cat = typeBox.getSelectedItem().toString();
@@ -927,7 +942,7 @@ public class MainDashboardFrame extends JFrame {
                     int docCount = (u.getUploadedDocuments() != null) ? u.getUploadedDocuments().size() : 0;
                     String scholarLine = "[SCHOLAR MONITOR] [" + u.getUserId() + "] " + u.getFullName()
                             + " | Status: " + status
-                            +" | Balance: PHP " + String.format("%,.2f", u.getTotalBalance())
+                            + " | Balance: PHP " + String.format("%,.2f", u.getTotalBalance())
                             + " | Vault Docs: " + docCount;
 
                     if (query.isEmpty() || scholarLine.toLowerCase().contains(query)) {
@@ -965,7 +980,7 @@ public class MainDashboardFrame extends JFrame {
         return panel;
     }
 
-    // SYSTEM ADMIN: Create & Delete Accounts (Persistent to securebank_data.dat, 0.00 default scholar funds)
+    // SYSTEM ADMIN: Create & Delete Accounts + Biometrics Enrollment
     private JPanel buildAdminPanel() {
         JPanel panel = new JPanel(new BorderLayout(12, 12));
         panel.setBorder(new EmptyBorder(15, 15, 15, 15));
@@ -995,7 +1010,7 @@ public class MainDashboardFrame extends JFrame {
         DefaultTableModel model = new DefaultTableModel(cols, 0) {
             @Override
             public boolean isCellEditable(int r, int c) {
-                return c == 3; // Status column lang ang editable
+                return c == 3;
             }
         };
 
@@ -1044,11 +1059,9 @@ public class MainDashboardFrame extends JFrame {
         JTable userTable = new JTable(model);
         userTable.setRowHeight(26);
 
-        // Dropdown editor para sa Status column (column index 3)
         JComboBox<String> statusEditorCombo = new JComboBox<>(new String[]{"Active", "Inactive"});
         userTable.getColumnModel().getColumn(3).setCellEditor(new DefaultCellEditor(statusEditorCombo));
 
-        // I-save agad sa User object at securebank_data.dat kapag binago ang Status sa table
         model.addTableModelListener(e -> {
             if (e.getType() == javax.swing.event.TableModelEvent.UPDATE && e.getColumn() == 3) {
                 int row = e.getFirstRow();
@@ -1071,6 +1084,27 @@ public class MainDashboardFrame extends JFrame {
                     target.setActive(newActive);
                     store.logSecurity(currentUser.getUserId(),
                             "Updated status of " + uid + " (" + target.getFullName() + ") to " + (newActive ? "Active" : "Inactive"));
+                    store.saveToDisk();
+                }
+            }
+        });
+
+        JButton enrollFaceBtn = styleButton("Enroll Face Biometrics", Theme.PRIMARY_NAVY, Color.WHITE);
+        enrollFaceBtn.addActionListener(e -> {
+            int row = userTable.getSelectedRow();
+            if (row == -1) {
+                JOptionPane.showMessageDialog(this, "Select an account row first.");
+                return;
+            }
+            String uid = model.getValueAt(row, 0).toString();
+            BiometricCaptureDialog dialog = new BiometricCaptureDialog(this, uid, true, null);
+            dialog.setVisible(true);
+            if (dialog.isSucceeded()) {
+                User target = store.getUsers().get(uid);
+                if (target != null) {
+                    target.setFaceEnrolled(true);
+                    target.setFaceTemplatePath(dialog.getEnrolledPathResult());
+                    store.logSecurity(currentUser.getUserId(), "Enrolled facial biometric profile for " + uid);
                     store.saveToDisk();
                 }
             }
@@ -1120,6 +1154,7 @@ public class MainDashboardFrame extends JFrame {
 
         JPanel bottom = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         bottom.setOpaque(false);
+        bottom.add(enrollFaceBtn);
         bottom.add(toggleStatusBtn);
         bottom.add(deleteBtn);
 
@@ -1206,7 +1241,6 @@ public class MainDashboardFrame extends JFrame {
         panel.setOpaque(false);
         panel.setBorder(new EmptyBorder(14, 16, 14, 16));
 
-        // Top Bar: Scholar Selector + Refresh
         JPanel topControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
         topControls.setBackground(new Color(255, 255, 255, 235));
         topControls.setBorder(BorderFactory.createTitledBorder("See Scholar Uploaded Document (Vault Storage)"));
@@ -1227,7 +1261,6 @@ public class MainDashboardFrame extends JFrame {
         topControls.add(scholarSelector);
         topControls.add(refreshBtn);
 
-        // Center: List of Uploaded Documents for Selected Scholar
         DefaultListModel<File> docListModel = new DefaultListModel<>();
         JList<File> docList = new JList<>(docListModel);
         docList.setFont(Theme.FONT_BODY);
@@ -1249,7 +1282,6 @@ public class MainDashboardFrame extends JFrame {
         refreshBtn.addActionListener(e -> loadScholarDocs.run());
         loadScholarDocs.run();
 
-        // Bottom Bar: Open Selected File + Info
         JPanel bottomBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 6));
         bottomBar.setOpaque(false);
 
